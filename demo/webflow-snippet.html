@@ -1,0 +1,63 @@
+<!--
+  ilLumenate Profile Viewer — the entire Webflow-side footprint.
+
+  ============================================================================
+  1. SITE SETTINGS -> CUSTOM CODE -> FOOTER
+  ============================================================================
+  Paste this one tag. Nothing else site-wide. Replace the host with the
+  Vercel deployment URL.
+
+  Webflow's Code Embed element caps custom code at 50,000 characters; this is
+  well under, and the heavy bundle lives on the other server and is fetched by
+  the script itself, so the limit never comes into play.
+-->
+
+<script defer src="https://YOUR-DEPLOYMENT.vercel.app/dist/illumenate-viewer.min.js"
+        data-ilm-profiles="https://YOUR-DEPLOYMENT.vercel.app/public/profiles.json"
+        data-ilm-core="https://YOUR-DEPLOYMENT.vercel.app/dist/illumenate-viewer.core.min.js"
+        data-ilm-assets="https://YOUR-DEPLOYMENT.vercel.app/public"></script>
+
+<!--
+  ============================================================================
+  2. ON EACH PRODUCT CARD
+  ============================================================================
+  In the Designer, select the existing thumbnail wrapper — the element that
+  contains the CAD image, not the whole card — and add a custom attribute
+  (Element Settings -> Custom Attributes):
+
+      name:  data-ilm-profile
+      value: ILM-A100
+
+  That is all. The script finds it, wires hover and tap, and fades the 3D view
+  over the drawing.
+
+  The wrapper should be the square that the 3D should fill, because the canvas
+  is sized to that element's bounding box. If the CAD drawing is an <img>
+  inside it, it is faded out automatically while the 3D shows.
+
+  Optional per-card attributes:
+      data-ilm-finish   anodized-silver | bronze | powder-black | powder-white
+      data-ilm-lens     opal-white
+
+  ============================================================================
+  3. CMS BINDING (the reason this is worth building)
+  ============================================================================
+  Add a plain-text field `profile_id` to the Products Collection, then bind
+  the data-ilm-profile attribute value to it. Every new product then gets a 3D
+  view with no developer involvement.
+
+  The script re-scans on DOM changes, so Collection Lists that render after
+  DOMContentLoaded are picked up automatically.
+
+  ============================================================================
+  NOTES
+  ============================================================================
+  - The canvas is pointer-events:none, so it cannot swallow clicks or
+    interfere with Webflow IX2 interactions already on the card.
+  - Cards that are position:static are promoted to position:relative so the
+    "3D" badge can anchor to them. That is a layout no-op.
+  - If WebGL is unavailable or anything fails to load, the CAD thumbnail is
+    left exactly as it is. The 3D layer is strictly additive.
+  - Test in the published staging site as well as Designer preview; they
+    behave differently.
+-->

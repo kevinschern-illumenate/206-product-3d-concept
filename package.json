@@ -1,0 +1,26 @@
+{
+  "name": "illumenate-profile-viewer",
+  "version": "0.1.0",
+  "private": true,
+  "description": "POC: hover-to-3D isometric viewer for ilLumenate extrusion profiles, driven by DXF cross-sections.",
+  "type": "module",
+  "scripts": {
+    "fixtures": "node scripts/make-fixtures.mjs",
+    "matcaps": "node scripts/make-matcaps.mjs",
+    "profiles": "node scripts/build-profiles.mjs",
+    "qa": "node scripts/qa-sheet.mjs",
+    "bundle": "node scripts/build-bundle.mjs",
+    "build": "npm run matcaps && npm run profiles && npm run bundle && npm run qa",
+    "clean": "node -e \"import('node:fs').then(f=>['public/profiles.json','public/thumbs','public/qa','dist'].forEach(p=>f.rmSync(p,{recursive:true,force:true})))\"",
+    "serve": "node scripts/serve.mjs",
+    "verify": "node scripts/verify-browser.mjs",
+    "finishes": "node scripts/preview-finishes.mjs",
+    "check": "npm run build && npm run verify"
+  },
+  "devDependencies": {
+    "dxf-parser": "^1.1.2",
+    "esbuild": "^0.28.2",
+    "puppeteer-core": "^25.9.0",
+    "three": "^0.185.1"
+  }
+}

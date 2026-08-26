@@ -1,0 +1,9 @@
+node_modules/
+
+# Everything below is generated. cad/ is the only hand-maintained input.
+dist/
+public/profiles.json
+public/manifest.json
+public/thumbs/
+public/matcaps/
+public/qa/

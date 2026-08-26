@@ -1,0 +1,30 @@
+{
+  "_comment": [
+    "Optional, hand-maintained. Keyed by DXF filename without the extension.",
+    "Anything omitted falls back to a name derived from the filename, so a new",
+    "profile renders correctly the moment its DXF lands in cad/ — adding a name",
+    "here is a polish step, not a prerequisite.",
+    "",
+    "Supported keys per profile:",
+    "  name        display name shown on the card",
+    "  description optional, carried through to profiles.json",
+    "  rotate      override auto-orientation, in quarter turns (0-3). Only needed",
+    "              when a drawing's lens direction cannot be inferred, or when the",
+    "              automatic choice is wrong. None of the current files need it."
+  ],
+
+  "ILM-A100": { "name": "A100 Surface Channel" },
+  "ILM-A110": { "name": "A110 Slim Surface Channel" },
+  "ILM-A120": { "name": "A120 Micro Tape Channel" },
+  "ILM-A130": { "name": "A130 Wide Surface Channel" },
+  "ILM-C300": { "name": "C300 45° Corner Channel" },
+  "ILM-C310": { "name": "C310 Corner Cove Channel" },
+  "ILM-F600": { "name": "F600 Walkable Floor Channel" },
+  "ILM-P500": { "name": "P500 Pendant Channel" },
+  "ILM-R200": { "name": "R200 Recessed Flanged Channel" },
+  "ILM-R210": { "name": "R210 Trimless Plaster-In Channel" },
+  "ILM-R220": { "name": "R220 Deep Recessed Channel" },
+  "ILM-S700": { "name": "S700 Stair Nosing Channel" },
+  "ILM-V400": { "name": "V400 Cove Uplight Channel" },
+  "ILM-W900": { "name": "W900 Wall Washer Channel" }
+}
