@@ -7,3 +7,5 @@ public/manifest.json
 public/thumbs/
 public/matcaps/
 public/qa/
+
+.vercel

@@ -9,6 +9,7 @@
 const ATTR = 'data-ilm-profile';
 const CLASS = 'ilm-3d';
 const BADGE_CLASS = 'ilm-3d__badge';
+const SCALE_CLASS = 'ilm-3d__scale';
 
 const STYLE = `
 .${CLASS}--host{position:relative}
@@ -39,6 +40,17 @@ const STYLE = `
 }
 @media (prefers-reduced-motion:reduce){
  .${BADGE_CLASS}{transition:none}
+}
+/* Tells the viewer what one square of the scale grid in the 3D view is worth.
+   Only meaningful once the 3D view is actually showing, so it fades with it
+   rather than sitting on the flat CAD drawing. */
+.${SCALE_CLASS}{position:absolute;left:8px;bottom:8px;z-index:2;margin:0;
+ padding:3px 7px;border-radius:4px;background:rgba(255,255,255,.92);color:#3a4048;
+ font:600 10px/1.35 ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+ letter-spacing:.02em;pointer-events:none;opacity:0;transition:opacity .14s ease-out}
+.${CLASS}--host.${CLASS}--active .${SCALE_CLASS}{opacity:.85}
+@media (prefers-reduced-motion:reduce){
+ .${SCALE_CLASS}{transition:none}
 }
 `;
 
@@ -138,6 +150,9 @@ async function ensureLoaded() {
 
     state.profiles = await profilesResponse.json();
     state.core = core;
+    for (const { scale } of state.cards.values()) {
+      if (scale) scale.textContent = `grid ${core.GRID_SPACING_MM} mm`;
+    }
     state.viewer = new core.ProfileViewer({
       assetBase: config.assetBase,
       options: clean(config.options),
@@ -150,8 +165,9 @@ async function ensureLoaded() {
     // Never let this break the page. The CAD thumbnail is still there.
     state.failed = true;
     console.warn('[ilm-viewer] disabled:', err.message);
-    for (const [element, { badge }] of state.cards.entries()) {
+    for (const [element, { badge, scale }] of state.cards.entries()) {
       badge?.remove();
+      scale?.remove();
       element.classList.remove(`${CLASS}--active`);
     }
     emit('failed', { error: err });
@@ -279,6 +295,12 @@ function addCard(element) {
   badge.addEventListener('click', onBadgeClick);
   element.appendChild(badge);
 
+  const scale = document.createElement('span');
+  scale.className = SCALE_CLASS;
+  scale.setAttribute('aria-hidden', 'true');
+  if (state.core) scale.textContent = `grid ${state.core.GRID_SPACING_MM} mm`;
+  element.appendChild(scale);
+
   element.addEventListener('pointerenter', onPointerEnter);
   element.addEventListener('pointerleave', onPointerLeave);
   badge.addEventListener('focus', () => { state.hovered = element; activate(element); });
@@ -286,7 +308,7 @@ function addCard(element) {
     if (state.pinned !== element) { state.hovered = null; deactivate(element); }
   });
 
-  state.cards.set(element, { id, badge });
+  state.cards.set(element, { id, badge, scale });
   ensureObserver()?.observe(element);
 }
 

@@ -11,8 +11,8 @@ export const DEFAULT_EXTRUSION = {
    * run length, so a 2ft channel and a 16ft channel render as visually
    * consistent cards.
    */
-  bodyDepth: 150,
-  lensDepth: 150,
+  bodyDepth: 80,
+  lensDepth: 80,
   endcapDepth: 2,
   /**
    * The endcap's back face sits a hair behind z=0 rather than exactly on it.

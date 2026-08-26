@@ -8,7 +8,7 @@
 
 import {
   Scene, OrthographicCamera, WebGLRenderer, HemisphereLight, DirectionalLight,
-  Vector3, Box3, NoToneMapping, ACESFilmicToneMapping,
+  GridHelper, Vector3, Box3, NoToneMapping, ACESFilmicToneMapping,
 } from 'three';
 
 import { buildProfileGroup, DEFAULT_EXTRUSION } from './geometry.js';
@@ -21,12 +21,21 @@ const DEG = Math.PI / 180;
 const ISO_YAW = 145 * DEG;
 const ISO_PITCH = 26 * DEG;
 
+// The camera auto-fits to each profile individually, so two profiles of very
+// different real-world size can end up rendered at the same apparent size on
+// screen. A ground grid fixed in real-world millimetres — unlike the profile,
+// it is never included in the auto-fit bounds — reads as fewer/bigger squares
+// next to a small profile and more/smaller squares next to a big one, giving
+// a true sense of scale without touching the framing math.
+export const GRID_SPACING_MM = 10;
+const GRID_EXTENT_MM = 1000;
+
 const DEFAULTS = {
   finish: DEFAULT_FINISH,
   lens: DEFAULT_LENS,
   shading: 'matcap',
   /** Radians per second at full speed. */
-  rotationSpeed: 0.42,
+  rotationSpeed: 0,
   /**
    * Degrees of travel. 0 means continuous rotation, which forces the framing
    * to allow for every angle and therefore renders the profile smaller.
@@ -35,9 +44,10 @@ const DEFAULTS = {
   /** Seconds to ease from rest up to full speed. */
   spinUp: 0.7,
   fadeMs: 150,
-  padding: 0.1,
+  padding: 0.05,
   maxPixelRatio: 2,
   cacheSize: 32,
+  showGrid: true,
 };
 
 function cameraDirection() {
@@ -101,6 +111,19 @@ export class ProfileViewer {
     key.position.set(-2, 3, 2);
     this.scene.add(hemi, key);
 
+    // Scale reference. Lives directly in the scene, never in the profile's
+    // group, so it sits still while the profile spins and is never counted
+    // toward the auto-fit bounds in _frame(). Low, uniform-tone opacity keeps
+    // it a quiet ruler rather than something competing with the finish for
+    // attention against either a light or a dark card background.
+    const divisions = Math.round(GRID_EXTENT_MM / GRID_SPACING_MM);
+    this.grid = new GridHelper(GRID_EXTENT_MM, divisions, 0x8f97a1, 0x8f97a1);
+    this.grid.material.transparent = true;
+    this.grid.material.opacity = 0.35;
+    this.grid.material.depthWrite = false;
+    this.grid.visible = this.options.showGrid;
+    this.scene.add(this.grid);
+
     this.materials = new MaterialLibrary(this.assetBase);
     this.cache = new Map();
 
@@ -155,6 +178,7 @@ export class ProfileViewer {
     }
     if (patch.lensParams) this.materials.setLensParams(patch.lensParams);
     if (patch.sweepDegrees !== undefined) this.needsPlacement = true;
+    if (patch.showGrid !== undefined) this.grid.visible = patch.showGrid;
     this._wake();
   }
 
@@ -220,6 +244,9 @@ export class ProfileViewer {
   _frame(entry, width, height) {
     const aspect = width / Math.max(1, height);
     const box = new Box3().setFromObject(entry.group);
+    // Rest the grid at the profile's true bottom, in the same millimetres the
+    // profile is modelled in, so square size stays an honest scale reference.
+    this.grid.position.set(0, box.min.y, 0);
     const corners = [];
     for (const x of [box.min.x, box.max.x]) {
       for (const y of [box.min.y, box.max.y]) {
@@ -229,7 +256,7 @@ export class ProfileViewer {
 
     const sweep = this.reducedMotion ? 0 : this.options.sweepDegrees;
     let angles;
-    if (this.reducedMotion) angles = [0];
+    if (this.reducedMotion || this.options.rotationSpeed === 0) angles = [0];
     else if (sweep > 0) {
       angles = [];
       const steps = 8;
@@ -414,6 +441,8 @@ export class ProfileViewer {
     document.removeEventListener('visibilitychange', this._onVisibility);
     for (const entry of this.cache.values()) entry.dispose();
     this.cache.clear();
+    this.grid.geometry.dispose();
+    this.grid.material.dispose();
     this.materials.dispose();
     this.renderer.dispose();
     this.canvas.remove();
